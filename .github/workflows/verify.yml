@@ -1,0 +1,92 @@
+name: Verify
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ['3.9.0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and test
+        run: mvn --batch-mode --no-transfer-progress -Drevision=${{ matrix.os }} clean verify
+      - name: Verify installable ZIP
+        run: python3 scripts/verify-package.py --version ${{ matrix.os }}
+      - name: Summarize JUnit results
+        if: success() || failure()
+        run: python3 scripts/ci-test-summary.py
+      - name: Upload JUnit reports
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-reports-${{ matrix.os }}
+          path: target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload verified plugin ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: dynamic-synonym-plugin-${{ matrix.os }}
+          path: target/releases/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  smoke:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ['3.9.0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dynamic-synonym-plugin-${{ matrix.os }}
+          path: target/releases
+      - name: Check and install packaged plugin in image
+        run: |
+          python3 scripts/verify-package.py --version ${{ matrix.os }}
+          make build_image_from_zip plugin_version=${{ matrix.os }} image_tag=ci-${{ matrix.os }}
+      - name: Verify installed plugin in OpenSearch
+        shell: bash
+        env:
+          OS_VERSION: ${{ matrix.os }}
+        run: |
+          set -euo pipefail
+          sudo sysctl -w vm.max_map_count=262144
+          mkdir -p "$RUNNER_TEMP/synonym-config"
+          touch "$RUNNER_TEMP/synonym-config/synonym-smoke.txt"
+          chmod 755 "$RUNNER_TEMP/synonym-config"
+          chmod 644 "$RUNNER_TEMP/synonym-config/synonym-smoke.txt"
+          trap 'docker logs synonym-smoke; docker rm -f synonym-smoke' EXIT
+          docker run -d --name synonym-smoke --add-host=host.docker.internal:host-gateway -p 127.0.0.1:19200:9200 \
+            -e discovery.type=single-node -e plugins.security.disabled=true -e DISABLE_INSTALL_DEMO_CONFIG=true \
+            -e 'OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m' \
+            -v "$RUNNER_TEMP/synonym-config/synonym-smoke.txt:/usr/share/opensearch/config/synonym-smoke.txt:ro" \
+            dynamic-synonym-opensearch:ci-${{ matrix.os }}
+          SYNONYM_FILE="$RUNNER_TEMP/synonym-config/synonym-smoke.txt" \
+            SYNONYM_HTTP_HOST=host.docker.internal SYNONYM_HTTP_BIND=0.0.0.0 \
+            python3 scripts/smoke-test.py

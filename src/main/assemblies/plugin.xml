@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<assembly>
+    <id>-</id>
+    <formats>
+        <format>zip</format>
+    </formats>
+    <includeBaseDirectory>false</includeBaseDirectory>
+    <files>
+        <file>
+            <source>${project.basedir}/src/main/resources/plugin-descriptor.properties</source>
+            <filtered>true</filtered>
+        </file>
+        <file>
+            <source>${project.basedir}/src/main/resources/plugin-security.policy</source>
+            <filtered>true</filtered>
+        </file>
+        <file>
+            <source>${project.basedir}/LICENSE</source>
+        </file>
+        <file>
+            <source>${project.basedir}/NOTICE</source>
+        </file>
+    </files>
+    <dependencySets>
+        <dependencySet>
+            <useProjectArtifact>true</useProjectArtifact>
+            <useTransitiveFiltering>true</useTransitiveFiltering>
+            <excludes>
+                <exclude>org.opensearch:opensearch</exclude>
+            </excludes>
+        </dependencySet>
+    </dependencySets>
+</assembly>

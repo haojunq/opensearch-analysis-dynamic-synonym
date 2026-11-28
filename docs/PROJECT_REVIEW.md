@@ -1,0 +1,32 @@
+# 项目审查与修复记录
+
+## OpenSearch 3.9.0 移植（2026-11-26）
+
+本仓库从 `bells/elasticsearch-analysis-dynamic-synonym` fork，目标宿主为 OpenSearch 3.9.0 / Java 21。保留上游 Apache-2.0 许可、作者归属与版本声明；修改部分同样采用 Apache-2.0。
+
+已按 OpenSearch 3.9.0 源码核对并完成：
+
+| 上游 ES 行为 | OpenSearch 适配 |
+| --- | --- |
+| `org.elasticsearch.*` API | 全量替换为 `org.opensearch.*` |
+| 链感知工厂带 `IndexCreationContext` | 改为 OpenSearch 4 参重载；OpenSearch 的 5 参重载默认委托到 4 参，且其 `analyzersBuiltSoFar` 在 `AnalysisRegistry` 中传入 `null`，故不覆盖 |
+| `METADATA_VERIFICATION` 时只解析、不激活 | 该上下文未暴露给工厂；改为首次 `create()` 才登记并启动轮询，构建分析器（含模板校验）不激活 |
+| `IndexRemovalReason` 顶层类 | 改用 `IndicesClusterStateService.AllocatedIndices.IndexRemovalReason` |
+| `entitlement-policy.yaml` | 改为 `plugin-security.policy`，仅授予 `java.net.SocketPermission "*","connect"`；config 目录读权限由 OpenSearch 动态策略提供 |
+| 描述符 `elasticsearch.version` | 改为 `opensearch.version=3.9.0` |
+| 宿主依赖传递作用域 | OpenSearch 3.9.0 的 POM 将 Lucene/Log4j 等声明为 compile；宿主依赖改为 `provided`，避免 ZIP 打包重复宿主类导致 jar hell |
+| ZIP / Docker / CI | 产物名、镜像 `opensearchproject/opensearch:3.9.0`、安装目录 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/` 全部对齐 |
+
+Lucene 10.5.1 中 `SynonymFilter`、`SynonymGraphFilter` 及 3 参 `SolrSynonymParser` / `WordnetSynonymParser` 仍存在（OpenSearch 自身源码在用），词库解析与 delegate 算法未改动。
+
+### 验证状态
+
+- 已完成：基于本地 OpenSearch 3.9.0 源码的 API 逐项核对；Java 源码、POM、描述符、策略、脚本、Dockerfile、CI 与文档的版本对齐。
+- 已运行：`mvn --batch-mode --no-transfer-progress clean verify`（Microsoft JDK 21.0.13.1 / Maven 3.9.9，Windows）→ **27 tests, 0 failures, 0 errors, 0 skipped**；`python scripts/verify-package.py` → 9 个 ZIP 根条目，版本 `3.9.0`、Java 21 字节码、描述符键与 `plugin-security.policy` 均通过。ZIP 仅含项目 JAR、`httpclient5`/`httpcore5`/`slf4j-api`、描述符、策略、LICENSE 与 NOTICE。
+- 已运行：WSL Ubuntu 中官方 OpenSearch 3.9.0 tar 发行包单节点（`3.9.0`，Lucene 10.5.1），`opensearch-plugin install --batch` 安装成功（仅提示 `SocketPermission` 额外权限），节点日志确认 `loaded plugin [analysis-dynamic-synonym]`。`scripts/smoke-test.py` 四项全部 PASS：
+  - `dynamic_synonym` / `dynamic_synonym_graph` 本地词库：空→更新→非法规则保留→清空→恢复；
+  - 两种 filter 的 HTTP 词库：刷新、失败保留、恢复、索引删除后停止轮询。
+- 环境说明：WSL 2 下 OpenSearch 3.9 默认 JVM cgroup 检测会因 SecurityManager 拒绝 `/sys/fs/cgroup/non-systemd/memory.max` 而启动失败；本地验证通过 `OPENSEARCH_JAVA_OPTS` 增加 `-XX:-UseContainerSupport` 绕过，与插件无关。容器/CI 环境无需此参数。
+- 不作断言：未验证其他 OpenSearch 版本、集群级长时间负载或远端 GitHub Actions 运行结果；本机无 Docker daemon，未实跑容器镜像构建。
+
+上游历史审查证据保留在原仓库，不代表本 fork 当前源码的构建版本。

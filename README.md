@@ -1,2 +1,115 @@
-# opensearch-analysis-dynamic-synonym
-The dynamic synonym plugin fork from bells/elasticsearch-analysis-dynamic-synonym
+# Dynamic Synonym for OpenSearch
+
+This is a fork of [bells/elasticsearch-analysis-dynamic-synonym](https://github.com/bells/elasticsearch-analysis-dynamic-synonym),
+adapted to OpenSearch. It adds `dynamic_synonym` and `dynamic_synonym_graph` token
+filters that reload a synonym dictionary from a local file or an HTTP(S) URL at a
+configurable interval (default 60s).
+
+The plugin keeps the original Apache-2.0 license, author attribution and version
+declarations. See [NOTICE](NOTICE) and the [version notes](docs/OPENSEARCH_SUPPORT.md).
+
+## Version
+
+The default build targets **OpenSearch 3.9.0** and **Java 21**. This is a classic
+plugin, so the ZIP must match the host OpenSearch version exactly.
+
+| Build command | OpenSearch | Verification |
+| --- | --- | --- |
+| `mvn clean verify` | 3.9.0 | Unit tests and ZIP check; CI installs the ZIP in a 3.9.0 container |
+
+## Do you need this plugin?
+
+OpenSearch ships native `synonym` and `synonym_graph` filters and can rebuild
+search analyzers (the internal `MapperService.reloadSearchAnalyzers` path).
+However, the plugin still adds value when you need **automatic polling of an
+external HTTP(S) dictionary** or **automatic local-file polling** without calling
+a reload API yourself. See the [OpenSearch support notes](docs/OPENSEARCH_SUPPORT.md).
+
+## Installation
+
+1. Use JDK 21 and Maven 3.9.x, then run `mvn clean verify`.
+2. Install the ZIP with
+   `bin/opensearch-plugin install file:///absolute/path/to/opensearch-analysis-dynamic-synonym-3.9.0.zip`,
+   then restart the node. The installed directory is `plugins/analysis-dynamic-synonym`.
+
+## Example
+
+```json
+{
+    "index" : {
+        "analysis" : {
+            "analyzer" : {
+                "synonym" : {
+                    "tokenizer" : "whitespace",
+                    "filter" : ["remote_synonym"]
+                }
+            },
+            "filter" : {
+                "remote_synonym" : {
+                    "type" : "dynamic_synonym",
+                    "synonyms_path" : "http://host:port/synonym.txt",
+                    "interval": 30
+                },
+                "local_synonym" : {
+                    "type" : "dynamic_synonym",
+                    "synonyms_path" : "synonym.txt"
+                },
+                "synonym_graph" : {
+                    "type" : "dynamic_synonym_graph",
+                    "synonyms_path" : "http://host:port/synonym.txt"
+                }
+            }
+        }
+    }
+}
+```
+
+### Configuration
+
+`type`: `dynamic_synonym` or `dynamic_synonym_graph`, *mandatory*
+
+`synonyms_path`: A path relative to the OpenSearch config directory or an HTTP(S) URL, *mandatory*. OpenSearch grants all code read access to its config directory; paths outside it need a separate permission design.
+
+`interval`: Positive delay in seconds between completed polling rounds, default: `60`, *optional*
+
+`ignore_case`: Ignore case when matching input tokens, default: `false`, *optional*
+
+`expand`: Expand, default: `true`, *optional*
+
+`lenient`: Skip invalid Solr lines or WordNet synset groups, default: `false`, *optional*. Source read failures still fail the load.
+
+`format`: Synonym file format, default: `''`, *optional*. Use `'wordnet'` for WordNet structure.
+
+`updateable`: Restrict the filter to search-time analysis when `true`, default: `false`, *optional*. This does not enable or disable polling; both modes reload on the configured interval.
+
+For multi-token synonyms, prefer `dynamic_synonym_graph` in a search analyzer.
+Reloading synonyms does not change tokens already stored in an index.
+
+## Update mechanism
+
+* Local files: check modification time, size and file identity. Relative paths resolve under the OpenSearch config directory. Publish changes with a new modification time or atomic file replacement.
+* Remote files: initially GET the dictionary, then check with conditional HEAD. 304 skips reloading; HEAD 405/501 falls back to GET; other errors keep the previous dictionary.
+* A version is committed only after the complete dictionary parses successfully. Failed downloads, missing files and invalid rules preserve the previous map and are retried. Initial load failures reject analyzer creation.
+* Empty dictionaries are valid. A token stream pins the latest snapshot at `reset()`; in-flight analysis keeps its original version.
+* Each analysis chain owns its parser and source. Activation (polling and plugin registration) starts on first token-stream use, since OpenSearch does not expose an analyzer-validation context to chain-aware factories. Index removal or plugin shutdown releases polling tasks, HTTP clients and parsing analyzers.
+
+Use UTF-8 dictionaries (remote responses may declare another charset). Reloading
+is asynchronous across nodes and does not invalidate caches; clear them after
+updates when required.
+
+## Development documentation
+
+* [Agent collaboration guide](AGENTS.md) — repository rules (中文).
+* [Architecture](docs/ARCHITECTURE.md) — components, configuration and reload behavior (中文).
+* [Development and verification](docs/DEVELOPMENT.md) — build commands and checks (中文).
+* [OpenSearch support notes](docs/OPENSEARCH_SUPPORT.md) (中文).
+* [Project review](docs/PROJECT_REVIEW.md) — dated findings and verification evidence (中文).
+
+Run `mvn clean verify` and `python3 scripts/verify-package.py` before delivery.
+GitHub Actions runs these checks and then installs the verified ZIP into an
+OpenSearch 3.9.0 container for a smoke test.
+
+## License
+
+Apache License 2.0. This fork retains the original author attribution and license
+headers; modifications are licensed under Apache-2.0 as well.

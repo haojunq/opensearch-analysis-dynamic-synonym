@@ -1,0 +1,9 @@
+*
+!pom.xml
+!LICENSE
+!NOTICE
+!src/
+!src/**
+!target/
+!target/package-image/
+!target/package-image/**
