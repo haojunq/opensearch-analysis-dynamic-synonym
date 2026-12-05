@@ -185,6 +185,27 @@ public class RemoteSynonymFile implements SynonymFile {
         }
     }
 
-    private record Loaded(SynonymMap map, String modified, String etag) {
+    private static final class Loaded {
+        private final SynonymMap map;
+        private final String modified;
+        private final String etag;
+
+        private Loaded(SynonymMap map, String modified, String etag) {
+            this.map = map;
+            this.modified = modified;
+            this.etag = etag;
+        }
+
+        private SynonymMap map() {
+            return map;
+        }
+
+        private String modified() {
+            return modified;
+        }
+
+        private String etag() {
+            return etag;
+        }
     }
 }

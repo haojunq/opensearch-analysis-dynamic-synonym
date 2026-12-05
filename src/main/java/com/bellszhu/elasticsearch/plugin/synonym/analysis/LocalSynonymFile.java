@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
+import java.util.Objects;
 
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.synonym.SynonymMap;
@@ -72,6 +73,32 @@ public class LocalSynonymFile implements SynonymFile {
         return map;
     }
 
-    private record Stamp(FileTime modified, long size, Object key) {
+    private static final class Stamp {
+        private final FileTime modified;
+        private final long size;
+        private final Object key;
+
+        private Stamp(FileTime modified, long size, Object key) {
+            this.modified = modified;
+            this.size = size;
+            this.key = key;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Stamp)) {
+                return false;
+            }
+            Stamp that = (Stamp) other;
+            return size == that.size && Objects.equals(modified, that.modified) && Objects.equals(key, that.key);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(modified, size, key);
+        }
     }
 }

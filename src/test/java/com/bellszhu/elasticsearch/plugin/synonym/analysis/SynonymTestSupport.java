@@ -15,6 +15,7 @@ import java.io.StringReader;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -85,5 +86,55 @@ final class SynonymTestSupport {
         return result;
     }
 
-    record Token(String term, String type, int increment, int length, int start, int end) { }
+    static final class Token {
+        private final String term;
+        private final String type;
+        private final int increment;
+        private final int length;
+        private final int start;
+        private final int end;
+
+        Token(String term, String type, int increment, int length, int start, int end) {
+            this.term = term;
+            this.type = type;
+            this.increment = increment;
+            this.length = length;
+            this.start = start;
+            this.end = end;
+        }
+
+        String term() {
+            return term;
+        }
+
+        int length() {
+            return length;
+        }
+
+        int start() {
+            return start;
+        }
+
+        int end() {
+            return end;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof Token)) {
+                return false;
+            }
+            Token that = (Token) other;
+            return increment == that.increment && length == that.length && start == that.start && end == that.end
+                && Objects.equals(term, that.term) && Objects.equals(type, that.type);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(term, type, increment, length, start, end);
+        }
+    }
 }
