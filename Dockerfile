@@ -1,4 +1,4 @@
-ARG OS_VERSION=2.19.9
+ARG OS_VERSION=2.19.8
 FROM maven:3.9.9-eclipse-temurin-17-alpine AS build
 ARG OS_VERSION
 

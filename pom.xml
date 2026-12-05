@@ -10,7 +10,7 @@
     <description>Analysis-plugin for synonym in OpenSearch</description>
 
     <properties>
-        <revision>2.19.9</revision>
+        <revision>2.19.8</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <opensearch.version>${project.version}</opensearch.version>
         <maven.compiler.target>17</maven.compiler.target>

@@ -1,6 +1,6 @@
 # 架构与行为
 
-当前源码（`2.x` 分支）针对 OpenSearch 2.19.9，Java 17，产生精确匹配宿主版本的经典插件 ZIP；`main` 覆盖 3.x GA 全线（3.0.0–3.10.1 / Java 21），`1.x` 分支只维护 1.3.21 / Java 11。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)，测试命令见 [开发指南](DEVELOPMENT.md)。
+当前源码（`2.x` 分支）针对 OpenSearch 2.19.8，Java 17，产生精确匹配宿主版本的经典插件 ZIP；`main` 覆盖 3.x GA 全线（3.0.0–3.10.1 / Java 21），`1.x` 分支只维护 1.3.20 / Java 11。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)，测试命令见 [开发指南](DEVELOPMENT.md)。
 
 ## 组件边界
 
@@ -70,4 +70,4 @@ HTTP 显式设置 10 秒建连/连接池获取超时、HEAD 最长 15 秒响应�
 
 ZIP 根目录包含 `plugin-descriptor.properties`（键 `opensearch.version`）、`plugin-security.policy`、`LICENSE`、`NOTICE`、项目 JAR 与 HTTP 依赖 JAR。`plugin-security.policy` 仅授予 `SocketPermission "*","connect"`。不打包宿主 OpenSearch/Lucene/Log4j 或测试 JAR。
 
-POM 的 `revision` 默认 `2.19.9`，Java 使用 `--release 17`；本分支只构建这一个宿主版本。
+POM 的 `revision` 默认 `2.19.8`，Java 使用 `--release 17`；本分支只构建这一个宿主版本。

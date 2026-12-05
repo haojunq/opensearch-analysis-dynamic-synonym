@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ['2.19.9']
+        os: ['2.19.8']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ['2.19.9']
+        os: ['2.19.8']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
