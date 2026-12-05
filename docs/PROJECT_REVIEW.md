@@ -10,7 +10,12 @@
 
 适配依据：3.x 全线的 `org.opensearch.core.index.Index`、`Environment.configDir()`、4 参 `getChainAwareTokenFilterFactory`、`getSynonymFilter()`、`getAnalysisMode()` 均可用；`1.x` 分支已改回 `org.opensearch.index.Index` 与 `Environment.configFile()`，并把 Java 16 的 `Stream.toList()` 换成 `Collectors.toList()`、`record` 换成带构造器和访问器的 final 类、Java 15 的 `StringBuilder.isEmpty()` 换成 `length() > 0`，使用 Java 11 工具链；`2.x` 分支保留 `org.opensearch.core.index.Index`，只把 `configDir()` 改回 `configFile()`，使用 Java 17。
 
-验证状态：待远程工具链（192.168.0.126，JDK 21 / Maven 3.9.6）构建与 ZIP 检查完成后补充，不以静态审查代替运行证据。
+验证状态（2026-12-05，远程 192.168.0.126，Maven 3.9.6 + JDK 21/17/11）：
+- `main`：3.0.0–3.10.1 全部 14 个 GA 版本逐版本 `mvn -Drevision=<version> clean verify` 成功；每个版本 27 tests / 0 failures / 0 errors / 0 skipped；`verify-package.py --version <version>` 全部通过（9 个 ZIP 条目、精确版本、Java 21 字节码、16 个 class）。
+- `2.x`：2.19.8 / JDK 17，27 tests 全通过，ZIP 检查通过（Java 17 字节码）。
+- `1.x`：1.3.20 / JDK 11，27 tests 全通过，ZIP 检查通过（Java 11 字节码）。
+- 隔离节点 smoke（安装 ZIP 后 `_analyze`）：3.0.0、3.9.0、3.10.1、2.19.8、1.3.20 均 4 项 PASS——本地词库空→更新→非法规则保留→清空→恢复；HTTP 词库刷新、失败保留、恢复、索引删除后停止轮询。
+- 说明：Maven Central 最新可构建旧线为 2.19.8 / 1.3.20，本地源码的 2.19.9 / 1.3.21 未发布；未 push、未打 tag、未发布镜像；集群长时间负载未验证。
 
 ## OpenSearch 3.9.0 移植（2026-11-26）
 
