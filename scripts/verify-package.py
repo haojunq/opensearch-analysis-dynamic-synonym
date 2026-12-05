@@ -40,9 +40,12 @@ with ZipFile(archive) as package:
     for name in names:
         assert not re.match(r"(?:opensearch-\d|lucene-|log4j-|junit-|hamcrest-)", name), name
     with ZipFile(BytesIO(package.read(f"opensearch-analysis-dynamic-synonym-{version}.jar"))) as project:
+        classes = 0
         for name in project.namelist():
             if name.endswith(".class"):
+                classes += 1
                 assert int.from_bytes(project.read(name)[6:8], "big") == 55, f"Not Java 11 bytecode: {name}"
+    assert classes > 0, f"No classes in project JAR: {archive.name}"
     print(f"Verified {archive.name}: {len(names)} entries, OpenSearch {version}, Java 11")
 docker = (root / "Dockerfile").read_text()
 assert f"ARG OS_VERSION={default_version}" in docker and "opensearchproject/opensearch:${OS_VERSION}" in docker
