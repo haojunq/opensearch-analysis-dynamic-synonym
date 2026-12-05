@@ -10,10 +10,11 @@ declarations. See [NOTICE](NOTICE) and the [version notes](docs/OPENSEARCH_SUPPO
 
 ## Version
 
-`main` targets the **OpenSearch 3.x GA line (3.0.0–3.10.1)** with **Java 21**.
-All released 3.x versions are supported; CI builds and smoke-tests every version.
-This is a classic plugin, so the ZIP must match the host OpenSearch version exactly:
-build with `mvn -Drevision=<version> clean verify` and install that version's ZIP.
+This `2.x` branch targets **OpenSearch 2.19.9** with **Java 17** (latest 2.x only).
+`main` covers all 3.x GA versions and `1.x` covers 1.3.21; each branch pins its own
+toolchain. This is a classic plugin, so the ZIP must match the host OpenSearch
+version exactly: build with `mvn -Drevision=2.19.9 clean verify` and install that
+version's ZIP.
 
 | Branch | OpenSearch | Java | Scope |
 | --- | --- | --- | --- |
@@ -33,7 +34,7 @@ a reload API yourself. See the [OpenSearch support notes](docs/OPENSEARCH_SUPPOR
 
 1. Use JDK 21 and Maven 3.9.x, then run `mvn clean verify`.
 2. Install the ZIP with
-   `bin/opensearch-plugin install file:///absolute/path/to/opensearch-analysis-dynamic-synonym-3.10.1.zip`,
+   `bin/opensearch-plugin install file:///absolute/path/to/opensearch-analysis-dynamic-synonym-2.19.9.zip`,
    then restart the node. The installed directory is `plugins/analysis-dynamic-synonym`.
 
 ## Example
@@ -111,10 +112,8 @@ updates when required.
 
 Run `mvn -Drevision=<version> clean verify` and
 `python3 scripts/verify-package.py --version <version>` before delivery.
-GitHub Actions runs these checks for every 3.x GA version and installs each
-verified ZIP into the matching OpenSearch container for a smoke test. Older
-lines are maintained on the `2.x` and `1.x` branches with a single pinned
-host version each.
+GitHub Actions builds, checks and smoke-tests this branch's pinned 2.19.9 ZIP.
+`main` covers all 3.x GA versions; `1.x` covers 1.3.21.
 
 ## License
 

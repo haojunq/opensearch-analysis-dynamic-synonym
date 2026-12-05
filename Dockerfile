@@ -1,5 +1,5 @@
-ARG OS_VERSION=3.10.1
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS build
+ARG OS_VERSION=2.19.9
+FROM maven:3.9.9-eclipse-temurin-17-alpine AS build
 ARG OS_VERSION
 
 RUN apk add --no-cache unzip

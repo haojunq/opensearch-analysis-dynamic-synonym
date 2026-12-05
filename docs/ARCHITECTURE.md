@@ -1,6 +1,6 @@
 # 架构与行为
 
-当前源码（`main`）针对 OpenSearch 3.x GA 全线（3.0.0–3.10.1），Java 21，产生精确匹配宿主版本的经典插件 ZIP；旧线分别由 `2.x`（2.19.9 / Java 17）与 `1.x`（1.3.21 / Java 11）分支维护。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)，测试命令见 [开发指南](DEVELOPMENT.md)。
+当前源码（`2.x` 分支）针对 OpenSearch 2.19.9，Java 17，产生精确匹配宿主版本的经典插件 ZIP；`main` 覆盖 3.x GA 全线（3.0.0–3.10.1 / Java 21），`1.x` 分支只维护 1.3.21 / Java 11。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)，测试命令见 [开发指南](DEVELOPMENT.md)。
 
 ## 组件边界
 
@@ -56,7 +56,7 @@ flowchart TD
 
 ## 源版本与失败处理
 
-本地路径使用 `env.configDir().resolve(location)`；UTF-8 读取，比较修改时间、长度及 file key。读取前后版本标记不一致时丢弃本次加载，下轮重试。只有解析成功后提交标记；删除/读取失败保留旧 map。
+本地路径使用 `env.configFile().resolve(location)`；UTF-8 读取，比较修改时间、长度及 file key。读取前后版本标记不一致时丢弃本次加载，下轮重试。只有解析成功后提交标记；删除/读取失败保留旧 map。
 
 远程首次直接 GET。之后 HEAD 带上一次成功 GET 的 ETag/Last-Modified：304 不更新；200 且标记变化或两个头都缺失则 GET；405/501 回退本轮 GET；其他状态视为检查失败。GET 仅接受 200，按 Content-Type charset 解析，未声明则 UTF-8。空内容是有效空词库。HTTP 错误、断连、超时、非法规则都保留旧 map，失败后下轮继续 GET。
 
@@ -70,4 +70,4 @@ HTTP 显式设置 10 秒建连/连接池获取超时、HEAD 最长 15 秒响应�
 
 ZIP 根目录包含 `plugin-descriptor.properties`（键 `opensearch.version`）、`plugin-security.policy`、`LICENSE`、`NOTICE`、项目 JAR 与 HTTP 依赖 JAR。`plugin-security.policy` 仅授予 `SocketPermission "*","connect"`。不打包宿主 OpenSearch/Lucene/Log4j 或测试 JAR。
 
-POM 的 `revision` 默认 `3.10.1`（最新 3.x GA），Java 使用 `--release 21`；构建其他 3.x 版本时通过 `-Drevision=<version>` 覆盖。
+POM 的 `revision` 默认 `2.19.9`，Java 使用 `--release 17`；本分支只构建这一个宿主版本。

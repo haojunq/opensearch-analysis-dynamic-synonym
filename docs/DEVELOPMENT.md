@@ -4,21 +4,21 @@
 
 ## 环境和构建
 
-推荐 JDK 21、Maven 3.9.x、Python 3（交付检查脚本），Docker 用于容器验收。先确认 Maven 实际使用的 JVM：
+本分支推荐 JDK 17、Maven 3.9.x、Python 3（交付检查脚本），Docker 用于容器验收。先确认 Maven 实际使用的 JVM：
 
 ```sh
 java -version
 mvn -version
 ```
 
-在仓库根构建某个 3.x 版本（默认 `revision` 为最新的 3.10.1）：
+在仓库根构建本分支钉住的 2.19.9：
 
 ```sh
-mvn -Drevision=3.10.1 clean verify
-python3 scripts/verify-package.py --version 3.10.1
+mvn -Drevision=2.19.9 clean verify
+python3 scripts/verify-package.py --version 2.19.9
 ```
 
-逐个验证全部 3.x GA 版本时，对 `3.0.0 3.1.0 3.2.0 3.3.0 3.3.1 3.3.2 3.4.0 3.5.0 3.6.0 3.7.0 3.8.0 3.9.0 3.10.0 3.10.1` 重复上述两条命令。CI 已用 matrix 覆盖这一清单。`2.x` / `1.x` 分支分别用对应的 Java 17 / 11 工具链，并只构建各自钉住的版本。
+`main` 覆盖全部 3.x GA 版本，`1.x` 分支只构建 1.3.21；各分支使用各自的 Java 工具链。
 
 无 Maven Wrapper。Central 下载失败需检查 Maven 仓库/代理配置；`-DskipTests package` 只可排查打包，不是功能验证。
 
@@ -37,17 +37,17 @@ python3 scripts/verify-package.py --version 3.10.1
 ## ZIP 与安装验收
 
 ```sh
-python3 scripts/verify-package.py --version 3.10.1
-unzip -l target/releases/opensearch-analysis-dynamic-synonym-3.10.1.zip
-unzip -p target/releases/opensearch-analysis-dynamic-synonym-3.10.1.zip plugin-descriptor.properties
+python3 scripts/verify-package.py --version 2.19.9
+unzip -l target/releases/opensearch-analysis-dynamic-synonym-2.19.9.zip
+unzip -p target/releases/opensearch-analysis-dynamic-synonym-2.19.9.zip plugin-descriptor.properties
 ```
 
-脚本检查描述符生效属性（`opensearch.version`）、精确版本、必需文件（含 `plugin-security.policy`）、禁止打包的宿主/测试依赖、无 BOM 的 Java 21 字节码以及 Docker 版本对齐。
+脚本检查描述符生效属性（`opensearch.version`）、精确版本、必需文件（含 `plugin-security.policy`）、禁止打包的宿主/测试依赖、无 BOM 的 Java 17 字节码以及 Docker 版本对齐。
 
 完整安装验证在隔离节点进行：
 
 ```sh
-OS_VERSION=3.10.1 OS_URL=http://127.0.0.1:19200 \
+OS_VERSION=2.19.9 OS_URL=http://127.0.0.1:19200 \
   SYNONYM_FILE=/absolute/test-config/synonym-smoke.txt \
   SYNONYM_HTTP_HOST=127.0.0.1 python3 scripts/smoke-test.py
 ```
@@ -61,10 +61,10 @@ WSL 2 下官方 tar 发行包可能因为 JVM cgroup 检测被 SecurityManager �
 ```sh
 make build_image
 make build_image_from_zip
-make -n push_image image_host=example/ image_tag=v3.10.1
+make -n push_image image_host=example/ image_tag=v2.19.9
 ```
 
-镜像基于 `opensearchproject/opensearch:${OS_VERSION}`，插件安装目录为 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/`。CI 的 `verify.yml` 在 Temurin 21 上对全部 3.x GA 版本执行 Maven 与 ZIP 检查，并在对应版本的隔离容器中安装 ZIP 运行 smoke；`build-and-publish-docker-image.yml` 仅在已支持的 `v<version>` 标签且验证通过后发布镜像与 Release ZIP。`2.x` / `1.x` 分支的 CI 分别只构建 `2.19.9` / `1.3.21`。`make push_image` 与 `make build_image_and_push` 会发布明确标签，不作为本地验证命令。
+镜像基于 `opensearchproject/opensearch:${OS_VERSION}`，插件安装目录为 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/`。本分支 CI 的 `verify.yml` 在 Temurin 17 上构建并检查 2.19.9，并在对应版本的隔离容器中安装 ZIP 运行 smoke；`build-and-publish-docker-image.yml` 仅在 `v2.19.9` 标签且验证通过后发布镜像与 Release ZIP。`main` 覆盖全部 3.x GA 版本，`1.x` 分支只构建 1.3.21。`make push_image` 与 `make build_image_and_push` 会发布明确标签，不作为本地验证命令。
 
 ## CodeGraph
 

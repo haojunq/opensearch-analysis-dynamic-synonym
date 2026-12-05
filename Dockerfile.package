@@ -1,3 +1,3 @@
-ARG OS_VERSION=3.10.1
+ARG OS_VERSION=2.19.9
 FROM opensearchproject/opensearch:${OS_VERSION}
 COPY --chown=1000:0 target/package-image/ /usr/share/opensearch/plugins/analysis-dynamic-synonym/
