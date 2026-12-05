@@ -66,7 +66,7 @@ final class SynonymRuleParser {
             group.append(line).append('\n');
             groupId = id;
         }
-        if (!group.isEmpty()) {
+        if (group.length() > 0) {
             parseRule(parser, group.toString());
         }
     }

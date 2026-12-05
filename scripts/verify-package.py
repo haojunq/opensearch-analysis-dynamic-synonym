@@ -11,10 +11,7 @@ root = Path(__file__).resolve().parents[1]
 ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 pom = ET.parse(root / "pom.xml").getroot()
 default_version = pom.find("m:properties/m:revision", ns).text
-versions = {
-    "3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.3.1", "3.3.2", "3.4.0", "3.5.0",
-    "3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.10.0", "3.10.1",
-}
+versions = {"1.3.21"}
 parser = argparse.ArgumentParser()
 parser.add_argument("--version", default=default_version)
 args = parser.parse_args()
@@ -32,7 +29,7 @@ with ZipFile(archive) as package:
     properties = dict(line.split("=", 1) for line in package.read("plugin-descriptor.properties").decode().splitlines()
                       if line.strip() and not line.lstrip().startswith("#") and "=" in line)
     for key, value in {"name": "analysis-dynamic-synonym", "version": version,
-                       "opensearch.version": version, "java.version": "21",
+                       "opensearch.version": version, "java.version": "11",
                        "classname": "com.bellszhu.elasticsearch.plugin.DynamicSynonymPlugin"}.items():
         assert properties[key] == value, f"Unexpected {key}: {properties[key]}"
     assert not any("${" in value for value in properties.values()), "Unresolved property"
@@ -45,11 +42,11 @@ with ZipFile(archive) as package:
     with ZipFile(BytesIO(package.read(f"opensearch-analysis-dynamic-synonym-{version}.jar"))) as project:
         for name in project.namelist():
             if name.endswith(".class"):
-                assert int.from_bytes(project.read(name)[6:8], "big") == 65, f"Not Java 21 bytecode: {name}"
-    print(f"Verified {archive.name}: {len(names)} entries, OpenSearch {version}, Java 21")
+                assert int.from_bytes(project.read(name)[6:8], "big") == 55, f"Not Java 11 bytecode: {name}"
+    print(f"Verified {archive.name}: {len(names)} entries, OpenSearch {version}, Java 11")
 docker = (root / "Dockerfile").read_text()
 assert f"ARG OS_VERSION={default_version}" in docker and "opensearchproject/opensearch:${OS_VERSION}" in docker
-assert "eclipse-temurin-21" in docker, "Docker must compile with JDK 21"
+assert "eclipse-temurin-11" in docker, "Docker must compile with JDK 11"
 assert "plugins/analysis-dynamic-synonym/" in docker, "Docker plugin directory must match descriptor name"
 package_docker = (root / "Dockerfile.package").read_text()
 assert f"ARG OS_VERSION={default_version}" in package_docker and "opensearchproject/opensearch:${OS_VERSION}" in package_docker

@@ -17,8 +17,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-import org.opensearch.core.index.Index;
+import org.opensearch.index.Index;
 import org.opensearch.index.IndexModule;
 import org.opensearch.index.IndexSettings;
 import org.opensearch.index.shard.IndexEventListener;
@@ -96,7 +97,7 @@ public class DynamicSynonymPlugin extends Plugin implements AnalysisPlugin {
         List<DynamicSynonymTokenFilterFactory> remaining;
         synchronized (this) {
             closed = true;
-            remaining = factories.values().stream().flatMap(List::stream).toList();
+            remaining = factories.values().stream().flatMap(List::stream).collect(Collectors.toList());
             factories.clear();
         }
         remaining.forEach(DynamicSynonymTokenFilterFactory::close);

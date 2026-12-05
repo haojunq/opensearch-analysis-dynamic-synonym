@@ -16,6 +16,7 @@ import static org.junit.Assert.*;
 import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.synonym.SynonymMap;
@@ -51,7 +52,7 @@ public class SnapshotFilterTest {
                 stream.reset();
                 assertTrue(stream.incrementToken());
                 maps.set(map("a => new longer"));
-                assertEquals(List.of("old", "old"), drain(stream).stream().map(Token::term).toList());
+                assertEquals(List.of("old", "old"), drain(stream).stream().map(Token::term).collect(Collectors.toList()));
                 stream.end();
             }
             assertEquals(List.of("new", "longer"), terms(analyzer, "a"));
@@ -63,7 +64,7 @@ public class SnapshotFilterTest {
         SynonymMap rules = map("new york => nyc");
         try (Analyzer analyzer = analyzer(graph, () -> rules)) {
             List<Token> result = tokens(analyzer, "new york city");
-            assertEquals(List.of("nyc", "city"), result.stream().map(Token::term).toList());
+            assertEquals(List.of("nyc", "city"), result.stream().map(Token::term).collect(Collectors.toList()));
             assertEquals(new Token("nyc", "SYNONYM", 1, 1, 0, 8), result.get(0));
             assertEquals(new Token("city", "word", 1, 1, 9, 13), result.get(1));
         }
@@ -75,7 +76,7 @@ public class SnapshotFilterTest {
         try (Analyzer analyzer = analyzer(graph, () -> rules)) {
             List<Token> result = tokens(analyzer, "nyc");
             assertEquals(java.util.Set.of("nyc", "new", "york"),
-                new java.util.HashSet<>(result.stream().map(Token::term).toList()));
+                new java.util.HashSet<>(result.stream().map(Token::term).collect(Collectors.toList())));
             Token original = result.stream().filter(token -> token.term().equals("nyc")).findFirst().orElseThrow();
             assertEquals(graph ? 2 : 1, original.length());
             assertEquals(0, original.start());
@@ -105,7 +106,7 @@ public class SnapshotFilterTest {
                     return null;
                 });
             }
-            List<Future<Void>> futures = work.stream().map(executor::submit).toList();
+            List<Future<Void>> futures = work.stream().map(executor::submit).collect(Collectors.toList());
             start.countDown();
             for (Future<Void> future : futures) future.get(15, TimeUnit.SECONDS);
         } finally {

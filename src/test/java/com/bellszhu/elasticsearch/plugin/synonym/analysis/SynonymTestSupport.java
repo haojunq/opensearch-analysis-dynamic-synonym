@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
@@ -58,7 +59,7 @@ final class SynonymTestSupport {
     }
 
     static List<String> terms(Analyzer analyzer, String text) throws IOException {
-        return tokens(analyzer, text).stream().map(Token::term).toList();
+        return tokens(analyzer, text).stream().map(Token::term).collect(Collectors.toList());
     }
 
     static List<Token> tokens(Analyzer analyzer, String text) throws IOException {
