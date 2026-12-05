@@ -1,5 +1,17 @@
 # 项目审查与修复记录
 
+## 多版本维护矩阵（2026-12-05）
+
+| 分支 | 宿主版本 | Java | 策略 |
+| --- | --- | --- | --- |
+| `main` | 3.0.0–3.10.1 全部 GA（14 个版本） | 21 | 一套源码，按 `-Drevision` 逐版本构建；CI matrix 覆盖全部版本 |
+| `2.x` | 2.19.9 | 17 | 只维护最新补丁版 |
+| `1.x` | 1.3.21 | 11 | 只维护最新补丁版 |
+
+适配依据：3.x 全线的 `org.opensearch.core.index.Index`、`Environment.configDir()`、4 参 `getChainAwareTokenFilterFactory`、`getSynonymFilter()`、`getAnalysisMode()` 均可用；2.x/1.x 需改回 `org.opensearch.index.Index` 与 `Environment.configFile()`，且 1.x 需替换 Java 16 的 `Stream.toList()` 与 Java 15 的 `StringBuilder.isEmpty()`。
+
+验证状态：待远程工具链（192.168.0.126，JDK 21 / Maven 3.9.6）构建与 ZIP 检查完成后补充，不以静态审查代替运行证据。
+
 ## OpenSearch 3.9.0 移植（2026-11-26）
 
 本仓库从 `bells/elasticsearch-analysis-dynamic-synonym` fork，目标宿主为 OpenSearch 3.9.0 / Java 21。保留上游 Apache-2.0 许可、作者归属与版本声明；修改部分同样采用 Apache-2.0。

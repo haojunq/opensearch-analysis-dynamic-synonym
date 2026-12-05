@@ -1,6 +1,6 @@
 # 项目协作指南
 
-本文件适用于整个仓库。面向用户的沟通默认使用中文；公开 README 保持英文，Java 标识符沿用现有风格。本仓库是 `bells/elasticsearch-analysis-dynamic-synonym` 的 OpenSearch fork，宿主为 OpenSearch 3.9.0 / Java 21。
+本文件适用于整个仓库。面向用户的沟通默认使用中文；公开 README 保持英文，Java 标识符沿用现有风格。本仓库是 `bells/elasticsearch-analysis-dynamic-synonym` 的 OpenSearch fork；`main` 覆盖 OpenSearch 3.x GA（3.0.0–3.10.1）/ Java 21，`2.x` 与 `1.x` 分支分别只维护 2.19.9 / 1.3.21。
 
 ## 开始任务前
 
@@ -10,7 +10,7 @@
    - `docs/DEVELOPMENT.md`：环境、构建、测试和发布检查。
    - `docs/PROJECT_REVIEW.md`：有日期的审查快照、已知问题和验证缺口。
 2. 检查 `git status --short`、相关源码及构建配置，保护已有修改。
-3. 以当前代码、`pom.xml` 和本地 OpenSearch 3.9.0 源码为事实依据；上游 ES 文档和注释可能过期。
+3. 以当前代码、`pom.xml` 和本地对应版本的 OpenSearch 源码为事实依据；上游 ES 文档和注释可能过期。
 4. 修改前简要说明设计考量。涉及热更新、兼容版本或失败语义时，先明确预期行为和验证方法。
 
 ## CodeGraph 导航
@@ -25,7 +25,7 @@ CodeGraph 仅用于辅助导航。它不覆盖配置字符串、插件注册、�
 
 | 路径 | 职责 |
 | --- | --- |
-| `pom.xml` | OpenSearch 依赖、Java 21 编译目标、测试及打包配置 |
+| `pom.xml` | OpenSearch 依赖、按分支的 Java 编译目标（3.x=21 / 2.x=17 / 1.x=11）、测试及打包配置 |
 | `src/main/java/com/bellszhu/elasticsearch/plugin/DynamicSynonymPlugin.java` | 插件注册、工厂跟踪和关闭（包名保留上游以维持出处） |
 | `src/main/java/com/bellszhu/elasticsearch/plugin/synonym/analysis/` | 分析链工厂、词库读取、轮询和 Lucene token filter |
 | `src/main/resources/` | 插件描述符与 `plugin-security.policy` |
@@ -37,7 +37,7 @@ CodeGraph 仅用于辅助导航。它不覆盖配置字符串、插件注册、�
 
 ## 实现约束
 
-- 明确目标为 OpenSearch `3.9.0`，Java 编译目标 `21`。经典插件 ZIP 要求精确匹配宿主版本；升级时同步检查 POM、描述符模板、Docker 基础镜像、CI 矩阵及 README，不要编辑 `target/` 生成物。
+- 版本矩阵以分支为单位：`main` 支持 3.x 全部 GA（3.0.0–3.10.1，Java 21），`2.x` 只支持 2.19.9（Java 17），`1.x` 只支持 1.3.21（Java 11）。经典插件 ZIP 要求精确匹配宿主版本；升级时同步检查 POM、描述符模板、Docker 基础镜像、CI 矩阵及 README，不要编辑 `target/` 生成物。
 - 保持插件入口、分析链工厂、词库 I/O 和 token 处理的职责分离。优先复用 Lucene parser 与 HttpClient 5，不自行重写通用解析器或 HTTP 客户端。
 - 同义词解析必须使用当前分析链的 tokenizer、char filters 和前置 token filters；不能绕过 chain-aware 工厂直接调用外层 `create()`。
 - 两类过滤器行为不同：普通过滤器修复不能自动代表 graph 过滤器已正确。
@@ -51,9 +51,9 @@ CodeGraph 仅用于辅助导航。它不覆盖配置字符串、插件注册、�
 
 ## 修改和验证
 
-- 首选 JDK 21 和 Maven 3.9.x；无 Maven Wrapper，先执行 `java -version`、`mvn -version` 核实 Maven 使用的 JVM。
-- Java 或依赖修改通常执行 `mvn test`；打包、版本和交付变更执行 `mvn clean verify` 并检查 ZIP。
-- JUnit 远程测试监听临时本地 HTTP 端口；隔离节点验证由 `scripts/smoke-test.py` 和 CI 的 3.9.0 容器承担。必须分别报告通过、失败和跳过数量。
+- 首选 JDK 21（3.x）/ 17（2.x）/ 11（1.x）和 Maven 3.9.x；无 Maven Wrapper，先执行 `java -version`、`mvn -version` 核实 Maven 使用的 JVM。
+- Java 或依赖修改通常执行 `mvn test`；打包、版本和交付变更执行 `mvn -Drevision=<version> clean verify` 并检查 ZIP；`main` 需覆盖 3.x 全部 GA 版本，旧线分支只覆盖各自钉住的版本。
+- JUnit 远程测试监听临时本地 HTTP 端口；隔离节点验证由 `scripts/smoke-test.py` 和 CI 中对应版本的容器承担。必须分别报告通过、失败和跳过数量。
 - `-DskipTests` 只可作为编译/打包排查，不能作为功能验证通过依据。沙箱端口限制或依赖下载失败应记录为环境阻塞，不要改业务代码掩盖。
 - 新增回归测试应自动准备和清理临时资源；HTTP 测试使用可控本地服务，避免固定外部地址或长时间睡眠。
 - 纯文档变更检查链接、配置默认值、命令和 `git diff --check`。不为文档增加无意义测试。

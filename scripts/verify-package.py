@@ -10,11 +10,16 @@ from zipfile import ZipFile
 root = Path(__file__).resolve().parents[1]
 ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 pom = ET.parse(root / "pom.xml").getroot()
+default_version = pom.find("m:properties/m:revision", ns).text
+versions = {
+    "3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.3.1", "3.3.2", "3.4.0", "3.5.0",
+    "3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.10.0", "3.10.1",
+}
 parser = argparse.ArgumentParser()
-parser.add_argument("--version", default=pom.find("m:properties/m:revision", ns).text)
+parser.add_argument("--version", default=default_version)
 args = parser.parse_args()
 version = args.version
-assert version in {"3.9.0"}, f"Unsupported OpenSearch version: {version}"
+assert version in versions, f"Unsupported OpenSearch version: {version}"
 archive = root / f"target/releases/opensearch-analysis-dynamic-synonym-{version}.zip"
 with ZipFile(archive) as package:
     names = package.namelist()
@@ -43,11 +48,11 @@ with ZipFile(archive) as package:
                 assert int.from_bytes(project.read(name)[6:8], "big") == 65, f"Not Java 21 bytecode: {name}"
     print(f"Verified {archive.name}: {len(names)} entries, OpenSearch {version}, Java 21")
 docker = (root / "Dockerfile").read_text()
-assert "ARG OS_VERSION=3.9.0" in docker and "opensearchproject/opensearch:${OS_VERSION}" in docker
+assert f"ARG OS_VERSION={default_version}" in docker and "opensearchproject/opensearch:${OS_VERSION}" in docker
 assert "eclipse-temurin-21" in docker, "Docker must compile with JDK 21"
 assert "plugins/analysis-dynamic-synonym/" in docker, "Docker plugin directory must match descriptor name"
 package_docker = (root / "Dockerfile.package").read_text()
-assert "ARG OS_VERSION=3.9.0" in package_docker and "opensearchproject/opensearch:${OS_VERSION}" in package_docker
+assert f"ARG OS_VERSION={default_version}" in package_docker and "opensearchproject/opensearch:${OS_VERSION}" in package_docker
 assert "plugins/analysis-dynamic-synonym/" in package_docker, "Package Docker plugin directory mismatch"
 assert "!src/**" in (root / ".dockerignore").read_text(), "Docker build must include tests"
 assert "!target/package-image/**" in (root / ".dockerignore").read_text(), "Docker build must include packaged plugin"

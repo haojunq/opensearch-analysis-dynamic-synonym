@@ -10,12 +10,16 @@ declarations. See [NOTICE](NOTICE) and the [version notes](docs/OPENSEARCH_SUPPO
 
 ## Version
 
-The default build targets **OpenSearch 3.9.0** and **Java 21**. This is a classic
-plugin, so the ZIP must match the host OpenSearch version exactly.
+`main` targets the **OpenSearch 3.x GA line (3.0.0–3.10.1)** with **Java 21**.
+All released 3.x versions are supported; CI builds and smoke-tests every version.
+This is a classic plugin, so the ZIP must match the host OpenSearch version exactly:
+build with `mvn -Drevision=<version> clean verify` and install that version's ZIP.
 
-| Build command | OpenSearch | Verification |
-| --- | --- | --- |
-| `mvn clean verify` | 3.9.0 | Unit tests and ZIP check; CI installs the ZIP in a 3.9.0 container |
+| Branch | OpenSearch | Java | Scope |
+| --- | --- | --- | --- |
+| `main` | 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.3.1, 3.3.2, 3.4.0, 3.5.0, 3.6.0, 3.7.0, 3.8.0, 3.9.0, 3.10.0, 3.10.1 | 21 | All 3.x GA versions |
+| `2.x` | 2.19.9 | 17 | Latest 2.x only |
+| `1.x` | 1.3.21 | 11 | Latest 1.x only |
 
 ## Do you need this plugin?
 
@@ -29,7 +33,7 @@ a reload API yourself. See the [OpenSearch support notes](docs/OPENSEARCH_SUPPOR
 
 1. Use JDK 21 and Maven 3.9.x, then run `mvn clean verify`.
 2. Install the ZIP with
-   `bin/opensearch-plugin install file:///absolute/path/to/opensearch-analysis-dynamic-synonym-3.9.0.zip`,
+   `bin/opensearch-plugin install file:///absolute/path/to/opensearch-analysis-dynamic-synonym-3.10.1.zip`,
    then restart the node. The installed directory is `plugins/analysis-dynamic-synonym`.
 
 ## Example
@@ -105,9 +109,12 @@ updates when required.
 * [OpenSearch support notes](docs/OPENSEARCH_SUPPORT.md) (中文).
 * [Project review](docs/PROJECT_REVIEW.md) — dated findings and verification evidence (中文).
 
-Run `mvn clean verify` and `python3 scripts/verify-package.py` before delivery.
-GitHub Actions runs these checks and then installs the verified ZIP into an
-OpenSearch 3.9.0 container for a smoke test.
+Run `mvn -Drevision=<version> clean verify` and
+`python3 scripts/verify-package.py --version <version>` before delivery.
+GitHub Actions runs these checks for every 3.x GA version and installs each
+verified ZIP into the matching OpenSearch container for a smoke test. Older
+lines are maintained on the `2.x` and `1.x` branches with a single pinned
+host version each.
 
 ## License
 
