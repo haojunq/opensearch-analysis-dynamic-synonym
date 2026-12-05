@@ -10,17 +10,17 @@ declarations. See [NOTICE](NOTICE) and the [version notes](docs/OPENSEARCH_SUPPO
 
 ## Version
 
-This `1.x` branch targets **OpenSearch 1.3.21** with **Java 11** (latest 1.x only).
-`main` covers all 3.x GA versions and `2.x` covers 2.19.9; each branch pins its own
+This `1.x` branch targets **OpenSearch 1.3.20** with **Java 11** (latest 1.x only).
+`main` covers all 3.x GA versions and `2.x` covers 2.19.8; each branch pins its own
 toolchain. This is a classic plugin, so the ZIP must match the host OpenSearch
-version exactly: build with `mvn -Drevision=1.3.21 clean verify` and install that
+version exactly: build with `mvn -Drevision=1.3.20 clean verify` and install that
 version's ZIP.
 
 | Branch | OpenSearch | Java | Scope |
 | --- | --- | --- | --- |
 | `main` | 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.3.1, 3.3.2, 3.4.0, 3.5.0, 3.6.0, 3.7.0, 3.8.0, 3.9.0, 3.10.0, 3.10.1 | 21 | All 3.x GA versions |
-| `2.x` | 2.19.9 | 17 | Latest 2.x only |
-| `1.x` | 1.3.21 | 11 | Latest 1.x only |
+| `2.x` | 2.19.8 | 17 | Latest 2.x only |
+| `1.x` | 1.3.20 | 11 | Latest 1.x only |
 
 ## Do you need this plugin?
 
@@ -34,7 +34,7 @@ a reload API yourself. See the [OpenSearch support notes](docs/OPENSEARCH_SUPPOR
 
 1. Use JDK 21 and Maven 3.9.x, then run `mvn clean verify`.
 2. Install the ZIP with
-   `bin/opensearch-plugin install file:///absolute/path/to/opensearch-analysis-dynamic-synonym-1.3.21.zip`,
+   `bin/opensearch-plugin install file:///absolute/path/to/opensearch-analysis-dynamic-synonym-1.3.20.zip`,
    then restart the node. The installed directory is `plugins/analysis-dynamic-synonym`.
 
 ## Example
@@ -112,8 +112,8 @@ updates when required.
 
 Run `mvn -Drevision=<version> clean verify` and
 `python3 scripts/verify-package.py --version <version>` before delivery.
-GitHub Actions builds, checks and smoke-tests this branch's pinned 1.3.21 ZIP.
-`main` covers all 3.x GA versions; `2.x` covers 2.19.9.
+GitHub Actions builds, checks and smoke-tests this branch's pinned 1.3.20 ZIP.
+`main` covers all 3.x GA versions; `2.x` covers 2.19.8.
 
 ## License
 

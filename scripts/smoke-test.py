@@ -32,7 +32,7 @@ def await_result(check, seconds=60):
         time.sleep(0.2)
     raise AssertionError(f"Smoke test timed out; last error: {last}")
 
-version = os.environ.get("OS_VERSION", "1.3.21")
+version = os.environ.get("OS_VERSION", "1.3.20")
 await_result(lambda: request("GET", "/").get("version", {}).get("number") == version)
 nodes = request("GET", "/_nodes/plugins")["nodes"]
 assert nodes and all(any(plugin["name"] == "analysis-dynamic-synonym" for plugin in node["plugins"])

@@ -1,6 +1,6 @@
 # 开发与验证
 
-先阅读根 [AGENTS.md](../AGENTS.md)。`main` 覆盖 OpenSearch 3.x GA 全线（3.0.0–3.10.1）/ Java 21，单模块 Maven 构建，无 Maven Wrapper；旧线在 `2.x`（2.19.9 / Java 17）与 `1.x`（1.3.21 / Java 11）分支。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)。
+先阅读根 [AGENTS.md](../AGENTS.md)。`main` 覆盖 OpenSearch 3.x GA 全线（3.0.0–3.10.1）/ Java 21，单模块 Maven 构建，无 Maven Wrapper；旧线在 `2.x`（2.19.8 / Java 17）与 `1.x`（1.3.20 / Java 11）分支。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)。
 
 ## 环境和构建
 
@@ -11,14 +11,14 @@ java -version
 mvn -version
 ```
 
-在仓库根构建本分支钉住的 1.3.21（Java 11 工具链）：
+在仓库根构建本分支钉住的 1.3.20（Java 11 工具链）：
 
 ```sh
-mvn -Drevision=1.3.21 clean verify
-python3 scripts/verify-package.py --version 1.3.21
+mvn -Drevision=1.3.20 clean verify
+python3 scripts/verify-package.py --version 1.3.20
 ```
 
-`main` 覆盖全部 3.x GA 版本，`2.x` 分支只构建 2.19.9；各分支使用各自的 Java 工具链。
+`main` 覆盖全部 3.x GA 版本，`2.x` 分支只构建 2.19.8；各分支使用各自的 Java 工具链。
 
 无 Maven Wrapper。Central 下载失败需检查 Maven 仓库/代理配置；`-DskipTests package` 只可排查打包，不是功能验证。
 
@@ -37,9 +37,9 @@ python3 scripts/verify-package.py --version 1.3.21
 ## ZIP 与安装验收
 
 ```sh
-python3 scripts/verify-package.py --version 1.3.21
-unzip -l target/releases/opensearch-analysis-dynamic-synonym-1.3.21.zip
-unzip -p target/releases/opensearch-analysis-dynamic-synonym-1.3.21.zip plugin-descriptor.properties
+python3 scripts/verify-package.py --version 1.3.20
+unzip -l target/releases/opensearch-analysis-dynamic-synonym-1.3.20.zip
+unzip -p target/releases/opensearch-analysis-dynamic-synonym-1.3.20.zip plugin-descriptor.properties
 ```
 
 脚本检查描述符生效属性（`opensearch.version`）、精确版本、必需文件（含 `plugin-security.policy`）、禁止打包的宿主/测试依赖、无 BOM 的 Java 11 字节码以及 Docker 版本对齐。
@@ -47,7 +47,7 @@ unzip -p target/releases/opensearch-analysis-dynamic-synonym-1.3.21.zip plugin-d
 完整安装验证在隔离节点进行：
 
 ```sh
-OS_VERSION=1.3.21 OS_URL=http://127.0.0.1:19200 \
+OS_VERSION=1.3.20 OS_URL=http://127.0.0.1:19200 \
   SYNONYM_FILE=/absolute/test-config/synonym-smoke.txt \
   SYNONYM_HTTP_HOST=127.0.0.1 python3 scripts/smoke-test.py
 ```
@@ -61,10 +61,10 @@ WSL 2 下官方 tar 发行包可能因为 JVM cgroup 检测被 SecurityManager �
 ```sh
 make build_image
 make build_image_from_zip
-make -n push_image image_host=example/ image_tag=v1.3.21
+make -n push_image image_host=example/ image_tag=v1.3.20
 ```
 
-镜像基于 `opensearchproject/opensearch:${OS_VERSION}`，插件安装目录为 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/`。本分支 CI 的 `verify.yml` 在 Temurin 11 上构建并检查 1.3.21，并在对应版本的隔离容器中安装 ZIP 运行 smoke；`build-and-publish-docker-image.yml` 仅在 `v1.3.21` 标签且验证通过后发布镜像与 Release ZIP。`main` 覆盖全部 3.x GA 版本，`2.x` 分支只构建 2.19.9。`make push_image` 与 `make build_image_and_push` 会发布明确标签，不作为本地验证命令。
+镜像基于 `opensearchproject/opensearch:${OS_VERSION}`，插件安装目录为 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/`。本分支 CI 的 `verify.yml` 在 Temurin 11 上构建并检查 1.3.20，并在对应版本的隔离容器中安装 ZIP 运行 smoke；`build-and-publish-docker-image.yml` 仅在 `v1.3.20` 标签且验证通过后发布镜像与 Release ZIP。`main` 覆盖全部 3.x GA 版本，`2.x` 分支只构建 2.19.8。`make push_image` 与 `make build_image_and_push` 会发布明确标签，不作为本地验证命令。
 
 ## CodeGraph
 

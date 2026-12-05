@@ -17,8 +17,8 @@ OpenSearch 自带 `synonym` / `synonym_graph` token filter，并在 `MapperServi
 | 分支 | OpenSearch | Java | 状态 |
 | --- | --- | --- | --- |
 | `main` | 3.0.0、3.1.0、3.2.0、3.3.0、3.3.1、3.3.2、3.4.0、3.5.0、3.6.0、3.7.0、3.8.0、3.9.0、3.10.0、3.10.1 | 21 | 所有 3.x GA 版本；每版本单独构建、检查与 smoke |
-| `2.x` | 2.19.9 | 17 | 仅 2.x 最新补丁版 |
-| `1.x` | 1.3.21 | 11 | 仅 1.x 最新补丁版 |
+| `2.x` | 2.19.8 | 17 | 仅 2.x 最新补丁版 |
+| `1.x` | 1.3.20 | 11 | 仅 1.x 最新补丁版 |
 
 经典插件 ZIP 必须与宿主版本精确匹配。插件描述符使用 `opensearch.version`，不使用 Elasticsearch 的 `elasticsearch.version`。同一源码用 `mvn -Drevision=<version>` 切换宿主版本；CI 矩阵覆盖全部 3.x GA 版本，旧线分支各只钉一个版本。
 
