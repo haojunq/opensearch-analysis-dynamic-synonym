@@ -1,6 +1,6 @@
 # 项目协作指南
 
-本文件适用于整个仓库。面向用户的沟通默认使用中文；公开 README 保持英文，Java 标识符沿用现有风格。本仓库是 `bells/elasticsearch-analysis-dynamic-synonym` 的 OpenSearch fork；`main` 覆盖 OpenSearch 3.x GA（3.0.0–3.10.1）/ Java 21，`2.x` 与 `1.x` 分支分别只维护 2.19.9 / 1.3.21。
+本文件适用于整个仓库。面向用户的沟通默认使用中文；公开 README 保持英文，Java 标识符沿用现有风格。本仓库是 `bells/elasticsearch-analysis-dynamic-synonym` 的 OpenSearch fork；`main` 覆盖 OpenSearch 3.x GA（3.0.0–3.10.1）/ Java 21，`2.x` 与 `1.x` 分支分别只维护 2.19.8 / 1.3.20。
 
 ## 开始任务前
 
@@ -37,7 +37,7 @@ CodeGraph 仅用于辅助导航。它不覆盖配置字符串、插件注册、�
 
 ## 实现约束
 
-- 版本矩阵以分支为单位：`main` 支持 3.x 全部 GA（3.0.0–3.10.1，Java 21），`2.x` 只支持 2.19.9（Java 17），`1.x` 只支持 1.3.21（Java 11）。经典插件 ZIP 要求精确匹配宿主版本；升级时同步检查 POM、描述符模板、Docker 基础镜像、CI 矩阵及 README，不要编辑 `target/` 生成物。
+- 版本矩阵以分支为单位：`main` 支持 3.x 全部 GA（3.0.0–3.10.1，Java 21），`2.x` 只支持 2.19.8（Java 17），`1.x` 只支持 1.3.20（Java 11）。经典插件 ZIP 要求精确匹配宿主版本；升级时同步检查 POM、描述符模板、Docker 基础镜像、CI 矩阵及 README，不要编辑 `target/` 生成物。
 - 保持插件入口、分析链工厂、词库 I/O 和 token 处理的职责分离。优先复用 Lucene parser 与 HttpClient 5，不自行重写通用解析器或 HTTP 客户端。
 - 同义词解析必须使用当前分析链的 tokenizer、char filters 和前置 token filters；不能绕过 chain-aware 工厂直接调用外层 `create()`。
 - 两类过滤器行为不同：普通过滤器修复不能自动代表 graph 过滤器已正确。

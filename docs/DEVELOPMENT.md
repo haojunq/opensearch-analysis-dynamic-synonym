@@ -1,6 +1,6 @@
 # 开发与验证
 
-先阅读根 [AGENTS.md](../AGENTS.md)。`main` 覆盖 OpenSearch 3.x GA 全线（3.0.0–3.10.1）/ Java 21，单模块 Maven 构建，无 Maven Wrapper；旧线在 `2.x`（2.19.9 / Java 17）与 `1.x`（1.3.21 / Java 11）分支。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)。
+先阅读根 [AGENTS.md](../AGENTS.md)。`main` 覆盖 OpenSearch 3.x GA 全线（3.0.0–3.10.1）/ Java 21，单模块 Maven 构建，无 Maven Wrapper；旧线在 `2.x`（2.19.8 / Java 17）与 `1.x`（1.3.20 / Java 11）分支。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)。
 
 ## 环境和构建
 
@@ -64,7 +64,7 @@ make build_image_from_zip
 make -n push_image image_host=example/ image_tag=v3.10.1
 ```
 
-镜像基于 `opensearchproject/opensearch:${OS_VERSION}`，插件安装目录为 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/`。CI 的 `verify.yml` 在 Temurin 21 上对全部 3.x GA 版本执行 Maven 与 ZIP 检查，并在对应版本的隔离容器中安装 ZIP 运行 smoke；`build-and-publish-docker-image.yml` 仅在已支持的 `v<version>` 标签且验证通过后发布镜像与 Release ZIP。`2.x` / `1.x` 分支的 CI 分别只构建 `2.19.9` / `1.3.21`。`make push_image` 与 `make build_image_and_push` 会发布明确标签，不作为本地验证命令。
+镜像基于 `opensearchproject/opensearch:${OS_VERSION}`，插件安装目录为 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/`。CI 的 `verify.yml` 在 Temurin 21 上对全部 3.x GA 版本执行 Maven 与 ZIP 检查，并在对应版本的隔离容器中安装 ZIP 运行 smoke；`build-and-publish-docker-image.yml` 仅在已支持的 `v<version>` 标签且验证通过后发布镜像与 Release ZIP。`2.x` / `1.x` 分支的 CI 分别只构建 `2.19.8` / `1.3.20`。`make push_image` 与 `make build_image_and_push` 会发布明确标签，不作为本地验证命令。
 
 ## CodeGraph
 

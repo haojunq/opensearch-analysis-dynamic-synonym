@@ -1,6 +1,6 @@
 # 架构与行为
 
-当前源码（`main`）针对 OpenSearch 3.x GA 全线（3.0.0–3.10.1），Java 21，产生精确匹配宿主版本的经典插件 ZIP；旧线分别由 `2.x`（2.19.9 / Java 17）与 `1.x`（1.3.21 / Java 11）分支维护。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)，测试命令见 [开发指南](DEVELOPMENT.md)。
+当前源码（`main`）针对 OpenSearch 3.x GA 全线（3.0.0–3.10.1），Java 21，产生精确匹配宿主版本的经典插件 ZIP；旧线分别由 `2.x`（2.19.8 / Java 17）与 `1.x`（1.3.20 / Java 11）分支维护。版本定位见 [OpenSearch 支持说明](OPENSEARCH_SUPPORT.md)，测试命令见 [开发指南](DEVELOPMENT.md)。
 
 ## 组件边界
 
