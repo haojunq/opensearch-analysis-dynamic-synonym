@@ -8,7 +8,7 @@
 | `2.x` | 2.19.8 | 17 | 只维护最新补丁版 |
 | `1.x` | 1.3.20 | 11 | 只维护最新补丁版 |
 
-适配依据：3.x 全线的 `org.opensearch.core.index.Index`、`Environment.configDir()`、4 参 `getChainAwareTokenFilterFactory`、`getSynonymFilter()`、`getAnalysisMode()` 均可用；`1.x` 分支已改回 `org.opensearch.index.Index` 与 `Environment.configFile()`，并把 Java 16 的 `Stream.toList()` 换成 `Collectors.toList()`、Java 15 的 `StringBuilder.isEmpty()` 换成 `length() > 0`，使用 Java 11 工具链；`2.x` 分支只改包路径与配置目录 API，使用 Java 17。
+适配依据：3.x 全线的 `org.opensearch.core.index.Index`、`Environment.configDir()`、4 参 `getChainAwareTokenFilterFactory`、`getSynonymFilter()`、`getAnalysisMode()` 均可用；`1.x` 分支已改回 `org.opensearch.index.Index` 与 `Environment.configFile()`，并把 Java 16 的 `Stream.toList()` 换成 `Collectors.toList()`、Java 15 的 `StringBuilder.isEmpty()` 换成 `length() > 0`，使用 Java 11 工具链；`2.x` 分支保留 `org.opensearch.core.index.Index`，只把 `configDir()` 改回 `configFile()`，使用 Java 17。
 
 验证状态：待远程工具链（192.168.0.126，JDK 21 / Maven 3.9.6）构建与 ZIP 检查完成后补充，不以静态审查代替运行证据。
 
