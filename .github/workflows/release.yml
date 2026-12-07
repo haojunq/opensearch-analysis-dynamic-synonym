@@ -58,11 +58,14 @@ jobs:
         run: |
           mvn --batch-mode --no-transfer-progress -Drevision=${{ matrix.version }} clean verify
           python3 scripts/verify-package.py --version ${{ matrix.version }}
+          mkdir -p target/publish
+          cp target/releases/opensearch-analysis-dynamic-synonym-${{ matrix.version }}.zip target/publish/
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: dynamic-synonym-${{ matrix.major }}-${{ matrix.version }}
-          path: target/releases/*.zip
+          path: target/publish/*.zip
           if-no-files-found: error
       - name: Publish ZIP to GitHub Release
         env:
@@ -70,11 +73,11 @@ jobs:
           TAG: v${{ matrix.version }}
         run: |
           set -euo pipefail
-          archive=(target/releases/*.zip)
-          test -f "${archive[0]}"
+          archives=(target/publish/*.zip)
+          test -f "${archives[0]}"
           target_sha=$(git rev-parse HEAD)
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${archive[0]}" --clobber
+            gh release upload "$TAG" "${archives[@]}" --clobber
           else
-            gh release create "$TAG" "${archive[0]}" --target "$target_sha" --generate-notes
+            gh release create "$TAG" "${archives[@]}" --target "$target_sha" --generate-notes
           fi
