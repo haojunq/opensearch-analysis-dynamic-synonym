@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the distributable ZIP and source version alignment using only the stdlib."""
+"""Check the distributable ZIP and its declared host compatibility, stdlib only."""
 from pathlib import Path
 from io import BytesIO
 import argparse
@@ -7,19 +7,28 @@ import re
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+MAJOR = "3"
+JAVA_VERSION = "21"
+JAVA_BYTECODE = 65
+DEFAULT_VERSION = "3.10.1"
+HOST_KEY = "dependencies"
+HOST_VALUE = '{"opensearch":"^3.0.0"}'
+
 root = Path(__file__).resolve().parents[1]
 ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 pom = ET.parse(root / "pom.xml").getroot()
 default_version = pom.find("m:properties/m:revision", ns).text
-versions = {
-    "3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.3.1", "3.3.2", "3.4.0", "3.5.0",
-    "3.6.0", "3.7.0", "3.8.0", "3.9.0", "3.10.0", "3.10.1",
-}
 parser = argparse.ArgumentParser()
 parser.add_argument("--version", default=default_version)
 args = parser.parse_args()
 version = args.version
-assert version in versions, f"Unsupported OpenSearch version: {version}"
+assert re.fullmatch(MAJOR + r"\.\d+\.\d+", version), f"Unexpected major for this branch: {version}"
+if MAJOR == "1":
+    assert version == DEFAULT_VERSION, "1.x host only supports an exact opensearch.version"
+if MAJOR == "2":
+    assert tuple(int(part) for part in version.split(".")) >= (2, 13, 0), \
+        "2.x dependencies ranges require host 2.13.0 or newer"
+
 archive = root / f"target/releases/opensearch-analysis-dynamic-synonym-{version}.zip"
 with ZipFile(archive) as package:
     names = package.namelist()
@@ -31,10 +40,13 @@ with ZipFile(archive) as package:
     assert "entitlement-policy.yaml" not in names, "ES entitlements do not apply to OpenSearch"
     properties = dict(line.split("=", 1) for line in package.read("plugin-descriptor.properties").decode().splitlines()
                       if line.strip() and not line.lstrip().startswith("#") and "=" in line)
-    for key, value in {"name": "analysis-dynamic-synonym", "version": version,
-                       "opensearch.version": version, "java.version": "21",
-                       "classname": "com.bellszhu.elasticsearch.plugin.DynamicSynonymPlugin"}.items():
+    expected = {"name": "analysis-dynamic-synonym", "version": version,
+                "java.version": JAVA_VERSION,
+                "classname": "com.bellszhu.elasticsearch.plugin.DynamicSynonymPlugin",
+                HOST_KEY: HOST_VALUE}
+    for key, value in expected.items():
         assert properties[key] == value, f"Unexpected {key}: {properties[key]}"
+    assert ("dependencies" in properties) == (MAJOR != "1"), "Wrong host compatibility key for this branch"
     assert not any("${" in value for value in properties.values()), "Unresolved property"
     policy = package.read("plugin-security.policy").decode()
     assert 'java.net.SocketPermission' in policy and '"connect"' in policy, "Missing outbound network permission"
@@ -47,12 +59,12 @@ with ZipFile(archive) as package:
         for name in project.namelist():
             if name.endswith(".class"):
                 classes += 1
-                assert int.from_bytes(project.read(name)[6:8], "big") == 65, f"Not Java 21 bytecode: {name}"
+                assert int.from_bytes(project.read(name)[6:8], "big") == JAVA_BYTECODE, f"Unexpected bytecode: {name}"
     assert classes > 0, f"No classes in project JAR: {archive.name}"
-    print(f"Verified {archive.name}: {len(names)} entries, OpenSearch {version}, Java 21")
+print(f"Verified {archive.name}: OpenSearch {MAJOR}.x via {HOST_KEY}, Java {JAVA_VERSION}")
 docker = (root / "Dockerfile").read_text()
 assert f"ARG OS_VERSION={default_version}" in docker and "opensearchproject/opensearch:${OS_VERSION}" in docker
-assert "eclipse-temurin-21" in docker, "Docker must compile with JDK 21"
+assert f"eclipse-temurin-{JAVA_VERSION}" in docker, f"Docker must compile with JDK {JAVA_VERSION}"
 assert "plugins/analysis-dynamic-synonym/" in docker, "Docker plugin directory must match descriptor name"
 package_docker = (root / "Dockerfile.package").read_text()
 assert f"ARG OS_VERSION={default_version}" in package_docker and "opensearchproject/opensearch:${OS_VERSION}" in package_docker

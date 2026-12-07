@@ -71,3 +71,7 @@ HTTP 显式设置 10 秒建连/连接池获取超时、HEAD 最长 15 秒响应�
 ZIP 根目录包含 `plugin-descriptor.properties`（键 `opensearch.version`）、`plugin-security.policy`、`LICENSE`、`NOTICE`、项目 JAR 与 HTTP 依赖 JAR。`plugin-security.policy` 仅授予 `SocketPermission "*","connect"`。不打包宿主 OpenSearch/Lucene/Log4j 或测试 JAR。
 
 POM 的 `revision` 默认 `3.10.1`（最新 3.x GA），Java 使用 `--release 21`；构建其他 3.x 版本时通过 `-Drevision=<version>` 覆盖。
+
+## 宿主版本声明
+
+ZIP 根目录的 `plugin-descriptor.properties` 在 2.x/3.x 使用 `dependencies` 范围声明宿主兼容性，1.x 使用精确 `opensearch.version`。发布由 `.github/workflows/release.yml` 负责，按 major 分支构建 ZIP。

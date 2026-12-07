@@ -21,6 +21,15 @@ build with `mvn -Drevision=<version> clean verify` and install that version's ZI
 | `2.x` | 2.19.8 | 17 | Latest 2.x only |
 | `1.x` | 1.3.20 | 11 | Latest 1.x only |
 
+
+## Host compatibility and release
+
+This branch declares `dependencies={"opensearch":"^3.0.0"}` in the plugin
+descriptor: one ZIP installs on any supported OpenSearch 3.x host. `release.yml`
+builds this branch on `v3.10.1` tags or by manual dispatch, and uploads the ZIP
+to a GitHub Release. `1.x` keeps an exact version because that host does not
+support the `dependencies` key.
+
 ## Do you need this plugin?
 
 OpenSearch ships native `synonym` and `synonym_graph` filters and can rebuild
