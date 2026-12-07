@@ -79,3 +79,7 @@ Lucene 10.5.1 中 `SynonymFilter`、`SynonymGraphFilter` 及 3 参 `SolrSynonymP
 
 - 原 `release.yml` 在 job 级 `if` 使用 `matrix` 上下文，GitHub 直接拒绝运行（无 job 生成）。
 - 改为 `build_1x` / `build_2x` / `build_3x` 三个独立 job，按 tag 或手动输入选择；不再使用 matrix。
+
+## Release 暂存目录修正（2026-12-07）
+
+- 3.x 的 legacy 循环中 `mvn clean` 会删除 `target/`，导致 `target/publish` 消失、`cp` 失败；改为暂存到 `$RUNNER_TEMP/publish`，artifact 与 Release 上传均从该目录读取。
