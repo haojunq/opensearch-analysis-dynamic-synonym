@@ -64,7 +64,7 @@ make build_image_from_zip
 make -n push_image image_host=example/ image_tag=v1.3.20
 ```
 
-镜像基于 `opensearchproject/opensearch:${OS_VERSION}`，插件安装目录为 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/`。本分支 CI 的 `verify.yml` 在 Temurin 11 上构建并检查 1.3.20，并在对应版本的隔离容器中安装 ZIP 运行 smoke；`build-and-publish-docker-image.yml` 仅在 `v1.3.20` 标签且验证通过后发布镜像与 Release ZIP。`main` 覆盖全部 3.x GA 版本，`2.x` 分支只构建 2.19.8。`make push_image` 与 `make build_image_and_push` 会发布明确标签，不作为本地验证命令。
+镜像基于 `opensearchproject/opensearch:${OS_VERSION}`，插件安装目录为 `/usr/share/opensearch/plugins/analysis-dynamic-synonym/`。本分支 CI 的 `verify.yml` 在 Temurin 11 上构建并检查 1.3.20，并在对应版本的隔离容器中安装 ZIP 运行 smoke；`release.yml` 仅在 `v1.3.20` 标签且验证通过后发布镜像与 Release ZIP。`main` 覆盖全部 3.x GA 版本，`2.x` 分支只构建 2.19.8。`make push_image` 与 `make build_image_and_push` 会发布明确标签，不作为本地验证命令。
 
 ## CodeGraph
 
@@ -73,3 +73,7 @@ make -n push_image image_host=example/ image_tag=v1.3.20
 ## 验证报告
 
 记录命令、JDK/Maven/OS、通过/失败/跳过数、ZIP 与容器结果；环境阻塞单独说明，不用旧记录或源码审查代替新变更的运行证明。
+
+## Release
+
+推送 `v1.3.20`、`v2.19.8` 或 `v3.10.1` tag，或在 Actions 手动运行 `release.yml`（可选择 major）。工作流检出对应分支、使用对应 JDK（11/17/21）构建、运行 `verify-package.py`，并把 ZIP 上传到同名 GitHub Release。

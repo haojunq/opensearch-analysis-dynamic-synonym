@@ -22,6 +22,14 @@ version's ZIP.
 | `2.x` | 2.19.8 | 17 | Latest 2.x only |
 | `1.x` | 1.3.20 | 11 | Latest 1.x only |
 
+
+## Host compatibility and release
+
+OpenSearch 1.x only accepts an exact `opensearch.version` in the plugin descriptor,
+so this branch keeps `1.3.20`. The `2.x` and `3.x` branches declare `dependencies`
+version ranges instead. `release.yml` builds this branch on `v1.3.20` tags or by
+manual dispatch, and uploads the ZIP to a GitHub Release.
+
 ## Do you need this plugin?
 
 OpenSearch ships native `synonym` and `synonym_graph` filters and can rebuild
