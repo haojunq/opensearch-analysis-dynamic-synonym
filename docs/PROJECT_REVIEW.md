@@ -69,3 +69,8 @@ Lucene 10.5.1 中 `SynonymFilter`、`SynonymGraphFilter` 及 3 参 `SolrSynonymP
 - 隔离节点 smoke：范围 ZIP（3.10.1 构建）安装在 OpenSearch 3.9.0 上 4 项 PASS；精确 ZIP（3.0.0）安装在 3.0.0 上 4 项 PASS；2.19.8 / 1.3.20 继续 4 项 PASS。
 - 已创建本地 tag `v1.3.20`、`v2.19.8`、`v3.10.1`（未 push）。
 
+
+## Verify CI 对齐（2026-12-07）
+
+- `verify.yml` 对 3.0.0-3.3.2 使用 `plugin-descriptor-exact.properties` 构建并以 `--exact` 校验；3.4.0 及以上继续使用 `dependencies` 范围。
+- 修复 GitHub 上 `843d2e2` 的 Verify 失败（旧矩阵未切换描述符模式）。
