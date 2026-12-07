@@ -69,3 +69,7 @@ Lucene 10.5.1 中 `SynonymFilter`、`SynonymGraphFilter` 及 3 参 `SolrSynonymP
 - 隔离节点 smoke：范围 ZIP（3.10.1 构建）安装在 OpenSearch 3.9.0 上 4 项 PASS；精确 ZIP（3.0.0）安装在 3.0.0 上 4 项 PASS；2.19.8 / 1.3.20 继续 4 项 PASS。
 - 已创建本地 tag `v1.3.20`、`v2.19.8`、`v3.10.1`（未 push）。
 
+
+## 发布工作流同步（2026-12-07）
+
+- 将 `main` 上修正后的 `release.yml`（按 major 分独立 job，`workflow_dispatch.options` 数字加引号）同步到本分支，使 tag 触发时能读取到可用 workflow。
