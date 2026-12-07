@@ -2,7 +2,7 @@
 
 ## 版本范围描述符与统一 Release（2026-12-07）
 
-- `3.x` / `2.x` 分支的 `plugin-descriptor.properties` 改用 `dependencies`（分别为 `^3.0.0` / `^2.13.0`），同一 ZIP 可安装在对应 major 的多个宿主版本上；`1.x` 宿主不支持该键，保留精确 `opensearch.version=1.3.20`。
+- `3.x` / `2.x` 分支的 `plugin-descriptor.properties` 改用 `dependencies`（分别为 `^3.4.0` / `^2.13.0`），同一 ZIP 可安装在对应 major 的多个宿主版本上；`1.x` 宿主不支持该键，保留精确 `opensearch.version=1.3.20`。
 - 2.x 范围从 2.13.0 起：宿主从 2.13.0 才支持 `dependencies`，且插件使用的 core `Index` API 从 2.10.0 才提供。
 - 新增 `.github/workflows/release.yml`：tag `v<version>`（1.3.20 / 2.19.8 / 3.10.1）或手动按 major 触发，按分支构建并把 ZIP 发布到 GitHub Release；旧的 `build-and-publish-docker-image.yml` 已删除，避免重复发布镜像。
 - `verify-package.py` 按分支校验 major 前缀、描述符范围/精确键、Java 目标与字节码，不再限定单个补丁版本。

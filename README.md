@@ -24,7 +24,7 @@ build with `mvn -Drevision=<version> clean verify` and install that version's ZI
 
 ## Host compatibility and release
 
-This branch declares `dependencies={"opensearch":"^3.0.0"}` in the plugin
+This branch declares `dependencies={"opensearch":"^3.4.0"}` in the plugin
 descriptor: one ZIP installs on any supported OpenSearch 3.x host. `release.yml`
 builds this branch on `v3.10.1` tags or by manual dispatch, and uploads the ZIP
 to a GitHub Release. `1.x` keeps an exact version because that host does not
