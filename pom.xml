@@ -13,6 +13,8 @@
         <revision>3.10.1</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <opensearch.version>${project.version}</opensearch.version>
+        <opensearch.plugin.dependencies>^3.4.0</opensearch.plugin.dependencies>
+        <opensearch.plugin.descriptor.file>${project.basedir}/src/main/resources/plugin-descriptor.properties</opensearch.plugin.descriptor.file>
         <maven.compiler.target>21</maven.compiler.target>
         <maven.compiler.release>21</maven.compiler.release>
         <opensearch.plugin.name>analysis-dynamic-synonym</opensearch.plugin.name>

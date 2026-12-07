@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the distributable ZIP and its declared host compatibility, stdlib only."""
+"""Check ZIP metadata: range ZIP for 3.4+, exact ZIPs for legacy 3.0-3.3 hosts."""
 from pathlib import Path
 from io import BytesIO
 import argparse
@@ -11,8 +11,8 @@ MAJOR = "3"
 JAVA_VERSION = "21"
 JAVA_BYTECODE = 65
 DEFAULT_VERSION = "3.10.1"
-HOST_KEY = "dependencies"
-HOST_VALUE = '{"opensearch":"^3.0.0"}'
+RANGE = '{"opensearch":"^3.4.0"}'
+LEGACY = {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.3.1", "3.3.2"}
 
 root = Path(__file__).resolve().parents[1]
 ns = {"m": "http://maven.apache.org/POM/4.0.0"}
@@ -20,14 +20,17 @@ pom = ET.parse(root / "pom.xml").getroot()
 default_version = pom.find("m:properties/m:revision", ns).text
 parser = argparse.ArgumentParser()
 parser.add_argument("--version", default=default_version)
+parser.add_argument("--exact", action="store_true", help="validate a legacy exact-version ZIP")
 args = parser.parse_args()
 version = args.version
-assert re.fullmatch(MAJOR + r"\.\d+\.\d+", version), f"Unexpected major for this branch: {version}"
-if MAJOR == "1":
-    assert version == DEFAULT_VERSION, "1.x host only supports an exact opensearch.version"
-if MAJOR == "2":
-    assert tuple(int(part) for part in version.split(".")) >= (2, 13, 0), \
-        "2.x dependencies ranges require host 2.13.0 or newer"
+assert re.fullmatch(r"3\.\d+\.\d+", version), f"Not a 3.x version: {version}"
+if args.exact:
+    assert version in LEGACY, f"Not a legacy exact ZIP version: {version}"
+    host_key, host_value = "opensearch.version", version
+else:
+    assert tuple(int(p) for p in version.split(".")) >= (3, 4, 0), \
+        "Range ZIP requires host 3.4.0 or newer; use --exact for legacy hosts"
+    host_key, host_value = "dependencies", RANGE
 
 archive = root / f"target/releases/opensearch-analysis-dynamic-synonym-{version}.zip"
 with ZipFile(archive) as package:
@@ -43,10 +46,10 @@ with ZipFile(archive) as package:
     expected = {"name": "analysis-dynamic-synonym", "version": version,
                 "java.version": JAVA_VERSION,
                 "classname": "com.bellszhu.elasticsearch.plugin.DynamicSynonymPlugin",
-                HOST_KEY: HOST_VALUE}
+                host_key: host_value}
     for key, value in expected.items():
         assert properties[key] == value, f"Unexpected {key}: {properties[key]}"
-    assert ("dependencies" in properties) == (MAJOR != "1"), "Wrong host compatibility key for this branch"
+    assert ("dependencies" in properties) == (not args.exact), "Wrong descriptor mode"
     assert not any("${" in value for value in properties.values()), "Unresolved property"
     policy = package.read("plugin-security.policy").decode()
     assert 'java.net.SocketPermission' in policy and '"connect"' in policy, "Missing outbound network permission"
@@ -61,10 +64,11 @@ with ZipFile(archive) as package:
                 classes += 1
                 assert int.from_bytes(project.read(name)[6:8], "big") == JAVA_BYTECODE, f"Unexpected bytecode: {name}"
     assert classes > 0, f"No classes in project JAR: {archive.name}"
-print(f"Verified {archive.name}: OpenSearch {MAJOR}.x via {HOST_KEY}, Java {JAVA_VERSION}")
+mode = "exact" if args.exact else "range"
+print(f"Verified {archive.name}: OpenSearch 3.x {mode} via {host_key}, Java {JAVA_VERSION}")
 docker = (root / "Dockerfile").read_text()
 assert f"ARG OS_VERSION={default_version}" in docker and "opensearchproject/opensearch:${OS_VERSION}" in docker
-assert f"eclipse-temurin-{JAVA_VERSION}" in docker, f"Docker must compile with JDK {JAVA_VERSION}"
+assert "eclipse-temurin-21" in docker, "Docker must compile with JDK 21"
 assert "plugins/analysis-dynamic-synonym/" in docker, "Docker plugin directory must match descriptor name"
 package_docker = (root / "Dockerfile.package").read_text()
 assert f"ARG OS_VERSION={default_version}" in package_docker and "opensearchproject/opensearch:${OS_VERSION}" in package_docker

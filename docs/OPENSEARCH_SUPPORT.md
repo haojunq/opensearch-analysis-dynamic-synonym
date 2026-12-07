@@ -43,3 +43,7 @@ OpenSearch 的动态安全策略已向所有代码授予 `config/` 目录 `read,
 - `3.x`：`dependencies={"opensearch":"^3.4.0"}`；`2.x`：`dependencies={"opensearch":"^2.13.0"}`。
 - `1.x` 宿主的 `PluginInfo` 只读取精确 `opensearch.version`，不支持 `dependencies`，因此固定 1.3.20。
 - `release.yml` 通过 tag `v<version>` 或手动触发，按分支构建并发布 ZIP 到 GitHub Release。
+
+## 3.x 旧宿主说明
+
+OpenSearch 3.0.0-3.3.x 的 `Version.fromString` 无法解析 `4.0.0`，导致 `^3.4.0` 范围在这些宿主上被误判为不兼容；因此 release 额外发布 3.0.0、3.1.0、3.2.0、3.3.0、3.3.1、3.3.2 的精确版 ZIP。

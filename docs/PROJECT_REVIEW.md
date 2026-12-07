@@ -56,3 +56,8 @@ Lucene 10.5.1 中 `SynonymFilter`、`SynonymGraphFilter` 及 3 参 `SolrSynonymP
 - 不作断言：未验证其他 OpenSearch 版本、集群级长时间负载或远端 GitHub Actions 运行结果；本机无 Docker daemon，未实跑容器镜像构建。
 
 上游历史审查证据保留在原仓库，不代表本 fork 当前源码的构建版本。
+
+## 3.x 宿主范围缺陷处理（2026-12-07）
+
+- OpenSearch 3.0.0-3.3.x 解析 `4.0.0` 会走 legacy 版本编码，`^3.4.0` 被误判不兼容；实际安装验证 3.9.0 通过、3.0.0 失败。
+- 3.x 主 ZIP 声明 `^3.4.0`；release 工作流另为 3.0.0-3.3.2 构建精确版 ZIP，均发布到同一 GitHub Release。
