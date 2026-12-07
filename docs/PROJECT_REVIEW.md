@@ -56,3 +56,11 @@ Lucene 10.5.1 中 `SynonymFilter`、`SynonymGraphFilter` 及 3 参 `SolrSynonymP
 - 不作断言：未验证其他 OpenSearch 版本、集群级长时间负载或远端 GitHub Actions 运行结果；本机无 Docker daemon，未实跑容器镜像构建。
 
 上游历史审查证据保留在原仓库，不代表本 fork 当前源码的构建版本。
+
+## 最终发布验证（2026-12-07）
+
+- 三个分支的 `release.yml` 均通过 YAML 解析；`verify-package.py` 全部通过语法检查。
+- 远程（192.168.0.126）构建：`1.x` 1.3.20 / JDK 11、`2.x` 2.19.8 / JDK 17、`3.x` 3.10.1 范围 ZIP 与 3.0.0 精确 ZIP / JDK 21，均 `mvn clean verify` 成功并通过 ZIP 检查。
+- 隔离节点 smoke：范围 ZIP（3.10.1 构建）安装在 OpenSearch 3.9.0 上 4 项 PASS；精确 ZIP（3.0.0）安装在 3.0.0 上 4 项 PASS；2.19.8 / 1.3.20 继续 4 项 PASS。
+- 已创建本地 tag `v1.3.20`、`v2.19.8`、`v3.10.1`（未 push）。
+
