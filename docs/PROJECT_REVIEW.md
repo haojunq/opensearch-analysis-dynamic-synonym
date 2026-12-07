@@ -61,3 +61,11 @@ Lucene 10.5.1 中 `SynonymFilter`、`SynonymGraphFilter` 及 3 参 `SolrSynonymP
 
 - OpenSearch 3.0.0-3.3.x 解析 `4.0.0` 会走 legacy 版本编码，`^3.4.0` 被误判不兼容；实际安装验证 3.9.0 通过、3.0.0 失败。
 - 3.x 主 ZIP 声明 `^3.4.0`；release 工作流另为 3.0.0-3.3.2 构建精确版 ZIP，均发布到同一 GitHub Release。
+
+## 最终发布验证（2026-12-07）
+
+- 三个分支的 `release.yml` 均通过 YAML 解析；`verify-package.py` 全部通过语法检查。
+- 远程（192.168.0.126）构建：`1.x` 1.3.20 / JDK 11、`2.x` 2.19.8 / JDK 17、`3.x` 3.10.1 范围 ZIP 与 3.0.0 精确 ZIP / JDK 21，均 `mvn clean verify` 成功并通过 ZIP 检查。
+- 隔离节点 smoke：范围 ZIP（3.10.1 构建）安装在 OpenSearch 3.9.0 上 4 项 PASS；精确 ZIP（3.0.0）安装在 3.0.0 上 4 项 PASS；2.19.8 / 1.3.20 继续 4 项 PASS。
+- 已创建本地 tag `v1.3.20`、`v2.19.8`、`v3.10.1`（未 push）。
+
