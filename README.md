@@ -22,6 +22,15 @@ version's ZIP.
 | `2.x` | 2.19.8 | 17 | Latest 2.x only |
 | `1.x` | 1.3.20 | 11 | Latest 1.x only |
 
+
+## Host compatibility and release
+
+This branch declares `dependencies={"opensearch":"^2.13.0"}` in the plugin
+descriptor: one ZIP installs on any supported OpenSearch 2.x host from 2.13.0.
+OpenSearch added the `dependencies` key in 2.13.0, and the plugin API used here
+is available from 2.10.0. `release.yml` builds this branch on `v2.19.8` tags or
+by manual dispatch, and uploads the ZIP to a GitHub Release.
+
 ## Do you need this plugin?
 
 OpenSearch ships native `synonym` and `synonym_graph` filters and can rebuild
