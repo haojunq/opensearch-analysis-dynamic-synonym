@@ -74,3 +74,8 @@ Lucene 10.5.1 中 `SynonymFilter`、`SynonymGraphFilter` 及 3 参 `SolrSynonymP
 
 - `verify.yml` 对 3.0.0-3.3.2 使用 `plugin-descriptor-exact.properties` 构建并以 `--exact` 校验；3.4.0 及以上继续使用 `dependencies` 范围。
 - 修复 GitHub 上 `843d2e2` 的 Verify 失败（旧矩阵未切换描述符模式）。
+
+## Release 工作流修正（2026-12-07）
+
+- 原 `release.yml` 在 job 级 `if` 使用 `matrix` 上下文，GitHub 直接拒绝运行（无 job 生成）。
+- 改为 `build_1x` / `build_2x` / `build_3x` 三个独立 job，按 tag 或手动输入选择；不再使用 matrix。
