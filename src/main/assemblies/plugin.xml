@@ -8,6 +8,7 @@
     <files>
         <file>
             <source>${opensearch.plugin.descriptor.file}</source>
+            <destName>plugin-descriptor.properties</destName>
             <filtered>true</filtered>
         </file>
         <file>
