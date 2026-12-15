@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - os: '3.0.0'
@@ -51,19 +52,28 @@ jobs:
           - os: '3.10.1'
             legacy: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
+          mvn-mirrors: |
+            aliyun:https://maven.aliyun.com/repository/public:*
       - name: Build and test
         run: |
           descriptor_arg=""
           if [ "${{ matrix.legacy }}" = "true" ]; then
             descriptor_arg="-Dopensearch.plugin.descriptor.file=$GITHUB_WORKSPACE/src/main/resources/plugin-descriptor-exact.properties"
           fi
-          mvn --batch-mode --no-transfer-progress -Drevision=${{ matrix.os }} $descriptor_arg clean verify
+          for attempt in 1 2 3 4 5; do
+            if mvn --batch-mode --no-transfer-progress -Drevision=${{ matrix.os }} $descriptor_arg clean verify > /tmp/mvn-${{ matrix.os }}.log 2>&1; then
+              exit 0
+            fi
+            echo "::error::Maven attempt $attempt failed for ${{ matrix.os }}: $(tail -n 8 /tmp/mvn-${{ matrix.os }}.log | tr '\n' ' ')"
+            sleep 20
+          done
+          exit 1
       - name: Verify installable ZIP
         run: |
           if [ "${{ matrix.legacy }}" = "true" ]; then
@@ -96,6 +106,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - os: '3.0.0'
@@ -127,7 +138,7 @@ jobs:
           - os: '3.10.1'
             legacy: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: actions/download-artifact@v4
         with:
           name: dynamic-synonym-plugin-${{ matrix.os }}
